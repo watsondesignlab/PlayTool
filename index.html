@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flower Pattern Typography</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #ffffff;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            overflow: hidden;
+        }
+        
+        #canvas {
+            display: block;
+        }
+        
+        .ui {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            z-index: 100;
+            min-width: 280px;
+        }
+        
+        .text-input-group {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            border: none;
+            border-bottom: 1px solid #000;
+            padding: 8px 0;
+            font-size: 18px;
+            background: transparent;
+            outline: none;
+            font-weight: 500;
+        }
+        
+        .color-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .color-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        input[type="color"] {
+            width: 50px;
+            height: 50px;
+            border: 1px solid #e0e0e0;
+            cursor: pointer;
+            background: none;
+        }
+        
+        .slider-group {
+            margin-bottom: 15px;
+        }
+        
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 2px;
+            -webkit-appearance: none;
+            background: #ddd;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: #000;
+            cursor: pointer;
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            background: #000;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #999;
+        }
+        
+        .value {
+            font-size: 11px;
+            color: #000;
+            font-weight: 500;
+        }
+        
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #000;
+            color: #fff;
+            border: none;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        
+        button:hover {
+            background: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="ui">
+        <div class="text-input-group">
+            <input type="text" id="textInput" placeholder="Type here..." value="PLAY">
+        </div>
+        
+        <div class="color-group">
+            <div class="color-option">
+                <input type="color" id="colorPicker" value="#000000">
+                <span class="label">Flower</span>
+            </div>
+            <div class="color-option">
+                <input type="color" id="bgColor" value="#ffffff">
+                <span class="label">Background</span>
+            </div>
+        </div>
+        
+        <div class="slider-group">
+            <div class="slider-header">
+                <span class="label">Speed</span>
+                <span class="value" id="speedVal">1.5</span>
+            </div>
+            <input type="range" id="speed" min="0" max="3" value="1" step="0.1">
+        </div>
+        
+        <div class="slider-group">
+            <div class="slider-header">
+                <span class="label">Density</span>
+                <span class="value" id="densityVal">3.0</span>
+            </div>
+            <input type="range" id="density" min="1" max="5" value="2" step="0.5">
+        </div>
+        
+        <div class="slider-group">
+            <div class="slider-header">
+                <span class="label">Rotation</span>
+                <span class="value" id="rotationVal">0.5</span>
+            </div>
+            <input type="range" id="rotation" min="0" max="2" value="0.5" step="0.1">
+        </div>
+        
+        <div class="slider-group">
+            <div class="slider-header">
+                <span class="label">Scale Pulse</span>
+                <span class="value" id="scaleVal">0.4</span>
+            </div>
+            <input type="range" id="scalePulse" min="0" max="0.5" value="0.15" step="0.05">
+        </div>
+        
+        <div class="slider-group">
+            <div class="slider-header">
+                <span class="label">Wave Amount</span>
+                <span class="value" id="waveVal">6</span>
+            </div>
+            <input type="range" id="wave" min="0" max="10" value="3" step="1">
+        </div>
+        
+        <button id="reset">Reset Animation</button>
+    </div>
+    
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+        
+        let config = {
+            text: 'PLAY',
+            color: '#000000',
+            bgColor: '#ffffff',
+            speed: 1.5,
+            density: 3,
+            rotation: 0.5,
+            scalePulse: 0.4,
+            wave: 6
+        };
+        
+        let time = 0;
+        let textParticles = [];
+        
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            generateTextParticles();
+        });
+        
+        document.getElementById('textInput').addEventListener('input', (e) => {
+            config.text = e.target.value.toUpperCase() || 'TYPE';
+            generateTextParticles();
+        });
+        
+        document.getElementById('colorPicker').addEventListener('input', (e) => {
+            config.color = e.target.value;
+        });
+        
+        document.getElementById('bgColor').addEventListener('input', (e) => {
+            config.bgColor = e.target.value;
+        });
+        
+        document.getElementById('speed').addEventListener('input', (e) => {
+            config.speed = parseFloat(e.target.value);
+            document.getElementById('speedVal').textContent = parseFloat(e.target.value).toFixed(1);
+        });
+        
+        document.getElementById('density').addEventListener('input', (e) => {
+            config.density = parseFloat(e.target.value);
+            document.getElementById('densityVal').textContent = parseFloat(e.target.value).toFixed(1);
+            generateTextParticles();
+        });
+        
+        document.getElementById('rotation').addEventListener('input', (e) => {
+            config.rotation = parseFloat(e.target.value);
+            document.getElementById('rotationVal').textContent = parseFloat(e.target.value).toFixed(1);
+        });
+        
+        document.getElementById('scalePulse').addEventListener('input', (e) => {
+            config.scalePulse = parseFloat(e.target.value);
+            document.getElementById('scaleVal').textContent = parseFloat(e.target.value).toFixed(2);
+        });
+        
+        document.getElementById('wave').addEventListener('input', (e) => {
+            config.wave = parseInt(e.target.value);
+            document.getElementById('waveVal').textContent = e.target.value;
+        });
+        
+        document.getElementById('reset').addEventListener('click', () => {
+            time = 0;
+        });
+        
+        function generateTextParticles() {
+            if (!config.text || config.text.trim() === '') {
+                textParticles = [];
+                return;
+            }
+            
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            const fontSize = Math.min(width * 0.25, 350);
+            tempCtx.font = `bold ${fontSize}px Helvetica, Arial, sans-serif`;
+            const metrics = tempCtx.measureText(config.text);
+            
+            tempCanvas.width = Math.max(metrics.width + 40, 1);
+            tempCanvas.height = Math.max(fontSize * 1.5, 1);
+            
+            tempCtx.font = `bold ${fontSize}px Helvetica, Arial, sans-serif`;
+            tempCtx.fillStyle = 'black';
+            tempCtx.textBaseline = 'middle';
+            tempCtx.fillText(config.text, 20, tempCanvas.height / 2);
+            
+            const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+            textParticles = [];
+            
+            const spacing = Math.max(Math.floor(4 * config.density), 1);
+            
+            for (let y = 0; y < tempCanvas.height; y += spacing) {
+                for (let x = 0; x < tempCanvas.width; x += spacing) {
+                    const index = (y * tempCanvas.width + x) * 4;
+                    if (imageData.data[index + 3] > 128) {
+                        const offsetX = (width - tempCanvas.width) / 2;
+                        const offsetY = (height - tempCanvas.height) / 2;
+                        
+                        textParticles.push({
+                            x: x + offsetX,
+                            y: y + offsetY,
+                            baseX: x + offsetX,
+                            baseY: y + offsetY,
+                            delay: Math.random() * Math.PI * 2
+                        });
+                    }
+                }
+            }
+        }
+        
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : {r: 0, g: 0, b: 0};
+        }
+        
+        function drawFlower(x, y, size, rotation, color, bgColor) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rotation);
+            
+            const petalRadius = size * 0.32;
+            const centerRadius = size * 0.14;
+            const petalDistance = size * 0.48;
+            
+            // 5 petals arranged in a circle (72 degrees apart)
+            const positions = [
+                {x: 0, y: -petalDistance}, // Top
+                {x: petalDistance * Math.sin(Math.PI * 2 / 5), y: -petalDistance * Math.cos(Math.PI * 2 / 5)}, // Top-right
+                {x: petalDistance * Math.sin(Math.PI * 4 / 5), y: -petalDistance * Math.cos(Math.PI * 4 / 5)}, // Bottom-right
+                {x: -petalDistance * Math.sin(Math.PI * 4 / 5), y: -petalDistance * Math.cos(Math.PI * 4 / 5)}, // Bottom-left
+                {x: -petalDistance * Math.sin(Math.PI * 2 / 5), y: -petalDistance * Math.cos(Math.PI * 2 / 5)} // Top-left
+            ];
+            
+            ctx.fillStyle = color;
+            positions.forEach(pos => {
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, petalRadius, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            
+            ctx.fillStyle = bgColor;
+            ctx.beginPath();
+            ctx.arc(0, 0, centerRadius, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.restore();
+        }
+        
+        function animate() {
+            time += 0.016 * config.speed;
+            
+            ctx.fillStyle = config.bgColor;
+            ctx.fillRect(0, 0, width, height);
+            
+            const baseSize = 8 + (config.density * 4);
+            
+            textParticles.forEach((particle, i) => {
+                const wave = Math.sin(time + particle.delay) * 0.5 + 0.5;
+                const scale = 1 + Math.sin(time * 2 + particle.delay) * config.scalePulse;
+                const size = baseSize * scale;
+                
+                const offsetX = Math.sin(time * 0.5 + particle.delay) * config.wave;
+                const offsetY = Math.cos(time * 0.5 + particle.delay) * config.wave;
+                
+                const rotation = time * config.rotation + particle.delay;
+                
+                drawFlower(
+                    particle.baseX + offsetX,
+                    particle.baseY + offsetY,
+                    size,
+                    rotation,
+                    config.color,
+                    config.bgColor
+                );
+            });
+            
+            requestAnimationFrame(animate);
+        }
+        
+        generateTextParticles();
+        animate();
+    </script>
+</body>
+</html>
